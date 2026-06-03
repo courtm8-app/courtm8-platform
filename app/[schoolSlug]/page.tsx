@@ -48,6 +48,9 @@ export default async function SchoolCourtMapPage({ params }: PageProps) {
         <p className="mt-1 text-sm text-neutral-500">Live court availability</p>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">
+        <p className="mb-6 text-sm text-neutral-500">
+          Tap a court to check in or view status.
+        </p>
         <CourtGrid
           initialCourts={courts}
           schoolSlug={params.schoolSlug}
