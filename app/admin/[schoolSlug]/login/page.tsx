@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { LoginForm } from "./login-form";
 
 type PageProps = {
-  params: { schoolSlug: string };
+  params: Promise<{ schoolSlug: string }>;
 };
 
 export default async function AdminLoginPage({ params }: PageProps) {
+  const { schoolSlug } = await params;
   try {
-    await resolveTenant(params.schoolSlug);
+    await resolveTenant(schoolSlug);
   } catch (e) {
     if (e instanceof Error && e.message === "TENANT_NOT_FOUND") {
       notFound();
@@ -23,7 +24,7 @@ export default async function AdminLoginPage({ params }: PageProps) {
         <p className="mt-1 text-sm text-neutral-500">
           Enter the admin password for this school
         </p>
-        <LoginForm schoolSlug={params.schoolSlug} />
+        <LoginForm schoolSlug={schoolSlug} />
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 
 type PageProps = {
-  params: { schoolSlug: string };
+  params: Promise<{ schoolSlug: string }>;
 };
 
 async function requireAdmin() {
@@ -24,14 +24,15 @@ async function requireAdmin() {
 }
 
 export default async function AdminPage({ params }: PageProps) {
+  const { schoolSlug } = await params;
   const isAdmin = await requireAdmin();
   if (!isAdmin) {
-    redirect(`/admin/${params.schoolSlug}/login`);
+    redirect(`/admin/${schoolSlug}/login`);
   }
 
   let school;
   try {
-    school = await resolveTenant(params.schoolSlug);
+    school = await resolveTenant(schoolSlug);
   } catch (e) {
     if (e instanceof Error && e.message === "TENANT_NOT_FOUND") {
       notFound();
@@ -48,7 +49,7 @@ export default async function AdminPage({ params }: PageProps) {
 
   const qrItems = await Promise.all(
     courts.map(async (court) => {
-      const url = `${appUrl}/${params.schoolSlug}/court/${court.id}/checkin`;
+      const url = `${appUrl}/${schoolSlug}/court/${court.id}/checkin`;
       const dataUrl = await QRCode.toDataURL(url, { margin: 2, width: 256 });
       return {
         courtId: court.id,
@@ -70,7 +71,7 @@ export default async function AdminPage({ params }: PageProps) {
             <p className="text-sm text-neutral-500">Admin Panel</p>
           </div>
           <form action={logoutAdminAction}>
-            <input type="hidden" name="schoolSlug" value={params.schoolSlug} />
+            <input type="hidden" name="schoolSlug" value={schoolSlug} />
             <Button type="submit" variant="outline">
               Logout
             </Button>
@@ -89,7 +90,7 @@ export default async function AdminPage({ params }: PageProps) {
               name: c.name,
               status: c.status,
             }))}
-            schoolSlug={params.schoolSlug}
+            schoolSlug={schoolSlug}
           />
         </section>
 

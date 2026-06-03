@@ -6,14 +6,15 @@ import { getPrimaryColor } from "@/lib/theme";
 import type { Metadata } from "next";
 
 type PageProps = {
-  params: { schoolSlug: string };
+  params: Promise<{ schoolSlug: string }>;
 };
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
+  const { schoolSlug } = await params;
   try {
-    const school = await resolveTenant(params.schoolSlug);
+    const school = await resolveTenant(schoolSlug);
     return { title: `${school.name} — Courtm8` };
   } catch {
     return { title: "Courtm8" };
@@ -21,9 +22,10 @@ export async function generateMetadata({
 }
 
 export default async function SchoolCourtMapPage({ params }: PageProps) {
+  const { schoolSlug } = await params;
   let school;
   try {
-    school = await resolveTenant(params.schoolSlug);
+    school = await resolveTenant(schoolSlug);
   } catch (e) {
     if (e instanceof Error && e.message === "TENANT_NOT_FOUND") {
       notFound();
@@ -53,7 +55,7 @@ export default async function SchoolCourtMapPage({ params }: PageProps) {
         </p>
         <CourtGrid
           initialCourts={courts}
-          schoolSlug={params.schoolSlug}
+          schoolSlug={schoolSlug}
           schoolId={school.id}
         />
       </main>

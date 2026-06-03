@@ -5,13 +5,14 @@ import { resolveTenant } from "@/lib/tenant";
 import { getPrimaryColor } from "@/lib/theme";
 
 type PageProps = {
-  params: { schoolSlug: string; courtId: string };
+  params: Promise<{ schoolSlug: string; courtId: string }>;
 };
 
 export default async function CheckinPage({ params }: PageProps) {
+  const { schoolSlug, courtId } = await params;
   let school;
   try {
-    school = await resolveTenant(params.schoolSlug);
+    school = await resolveTenant(schoolSlug);
   } catch (e) {
     if (e instanceof Error && e.message === "TENANT_NOT_FOUND") {
       notFound();
@@ -19,7 +20,7 @@ export default async function CheckinPage({ params }: PageProps) {
     throw e;
   }
 
-  const court = await getCourtForSchool(school.id, params.courtId);
+  const court = await getCourtForSchool(school.id, courtId);
 
   if (!court) {
     notFound();
@@ -34,7 +35,7 @@ export default async function CheckinPage({ params }: PageProps) {
     >
       <CheckinFlow
         court={{ id: court.id, name: court.name, status: court.status }}
-        schoolSlug={params.schoolSlug}
+        schoolSlug={schoolSlug}
         initialStatus={court.status}
       />
     </div>

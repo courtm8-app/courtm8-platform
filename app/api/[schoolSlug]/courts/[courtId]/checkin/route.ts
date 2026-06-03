@@ -4,12 +4,10 @@ import { prisma } from "@/lib/prisma";
 
 export async function POST(
   request: Request,
-  { params }: { params: { schoolSlug: string; courtId: string } }
+  { params }: { params: Promise<{ schoolSlug: string; courtId: string }> }
 ) {
-  const result = await resolveTenantAndCourt(
-    params.schoolSlug,
-    params.courtId
-  );
+  const { schoolSlug, courtId } = await params;
+  const result = await resolveTenantAndCourt(schoolSlug, courtId);
 
   if ("error" in result && result.error) {
     return result.error;
