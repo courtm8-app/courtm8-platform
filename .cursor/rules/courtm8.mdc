@@ -1,0 +1,69 @@
+---
+description: Courtm8 MVP — architecture, tenancy, and coding constraints
+alwaysApply: true
+---
+
+# Courtm8 Project Rules
+
+Full context: read [`CLAUDE.md`](../../CLAUDE.md) and [`AGENTS.md`](../../AGENTS.md) before making non-trivial changes.
+
+## What this app is
+
+Multi-tenant court check-in for schools. Each school = URL slug. Data isolated per tenant. Live map via Supabase Realtime; writes via Prisma; auto-expiry via Inngest.
+
+**Stack:** Next.js 14 App Router, TypeScript, Tailwind, shadcn (`button`/`input` only), Prisma 5, Supabase Postgres + Realtime, Inngest.
+
+## Non-negotiable rules
+
+### Multi-tenancy
+- Every `[schoolSlug]` page and API route must call `resolveTenant()` first.
+- `TENANT_NOT_FOUND` → `notFound()` (pages) or 404 JSON (API).
+- Scope court queries with `getCourtForSchool(schoolId, courtId)` from `lib/courts.ts`.
+- Never fetch courts without a `schoolId` filter.
+
+### Supabase clients
+- Client components → `lib/supabase/browser.ts` only.
+- Server code → `lib/supabase/server.ts` only.
+- Never combine — breaks build (`next/headers` in client bundle).
+
+### Realtime
+- `CourtGrid` subscribes to `courts` UPDATE events, filter `school_id=eq.{schoolId}`.
+- DB columns are snake_case (`school_id`, not `schoolId`) in Realtime filters.
+
+### Database / env
+- Prisma uses `DATABASE_URL` + `DIRECT_URL` (see `prisma/schema.prisma`).
+- Run migrations/seeds via `npm run db:migrate` and `npm run db:seed` — loads `.env.local` via dotenv-cli.
+- Do not `source .env.local` in zsh when passwords contain `$`.
+
+### Styling
+- School accent: CSS var `--brand` from `theme.primaryColor`.
+- Otherwise Tailwind neutrals only. Min 44px touch targets.
+
+## Key files
+
+| Concern | Location |
+|---------|----------|
+| Tenant lookup | `lib/tenant.ts` |
+| Court scoping | `lib/courts.ts`, `lib/api.ts` |
+| Check-in state | `components/CheckinFlow.tsx` |
+| Live map | `components/CourtGrid.tsx` |
+| Admin auth | `app/admin/[schoolSlug]/actions.ts` |
+| Auto-expiry | `inngest/functions.ts` |
+
+## Court statuses
+
+`free` | `occupied` | `reserved`
+
+Check-in transaction: create Checkin + set `occupied`. Checkout: set `checkoutTime` + set `free`.
+
+## Demo slugs
+
+- `demo-north-high` — 4 courts
+- `demo-south-high` — 8 courts
+
+## Do not
+
+- Commit `.env.local` or secrets
+- Add UI libraries beyond shadcn primitives
+- Edit `.cursor/plans/` unless asked
+- Duplicate tenant logic — extend `lib/tenant.ts`, `lib/courts.ts`, `lib/api.ts`

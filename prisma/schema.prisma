@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model School {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  theme     Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  courts    Court[]
+
+  @@map("schools")
+}
+
+model Court {
+  id        String    @id @default(uuid())
+  schoolId  String    @map("school_id")
+  name      String
+  status    String    @default("free")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  school    School    @relation(fields: [schoolId], references: [id])
+  checkins  Checkin[]
+
+  @@map("courts")
+}
+
+model Checkin {
+  id           String    @id @default(uuid())
+  courtId      String    @map("court_id")
+  checkerName  String    @map("checker_name")
+  checkinTime  DateTime  @default(now()) @map("checkin_time")
+  checkoutTime DateTime? @map("checkout_time")
+  autoExpired  Boolean   @default(false) @map("auto_expired")
+  court        Court     @relation(fields: [courtId], references: [id])
+
+  @@map("checkins")
+}
