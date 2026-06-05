@@ -28,7 +28,7 @@ export default async function AdminPage({ params }: PageProps) {
   const { schoolSlug } = await params;
   const isAdmin = await requireAdmin();
   if (!isAdmin) {
-    redirect(`/admin/${schoolSlug}/login`);
+    redirect(`/login?slug=${encodeURIComponent(schoolSlug)}`);
   }
 
   let school;

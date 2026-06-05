@@ -10,20 +10,17 @@ export function SiteFooter() {
           className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-neutral-600"
           aria-label="Footer"
         >
-          <Link
-            href="/demo-north-high"
-            className="transition-colors hover:text-neutral-900"
-          >
-            North demo
+          <Link href="/" className="transition-colors hover:text-neutral-900">
+            Home
           </Link>
           <Link
-            href="/demo-south-high"
+            href="/schools"
             className="transition-colors hover:text-neutral-900"
           >
-            South demo
+            Schools
           </Link>
           <Link
-            href="/admin/demo-north-high"
+            href="/login"
             className="transition-colors hover:text-neutral-900"
           >
             Admin
