@@ -1,0 +1,10 @@
+title = "Courtm8 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow env template without real secrets"
+paths = [
+  '''\.env\.example$''',
+]

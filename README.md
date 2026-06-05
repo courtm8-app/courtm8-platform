@@ -16,6 +16,15 @@ Multi-tenant live court availability and QR check-in for high schools. Each scho
 npm install
 ```
 
+Install [Gitleaks](https://github.com/gitleaks/gitleaks) for secret scanning in git hooks (required for commit/push):
+
+```bash
+brew install gitleaks
+gitleaks version
+```
+
+`npm install` runs the `prepare` script and installs Husky git hooks automatically.
+
 ### 2. Create a Supabase project
 
 1. Go to [supabase.com](https://supabase.com) and create a new project.
@@ -35,17 +44,17 @@ Copy `.env.example` to `.env.local` and fill in all values:
 cp .env.example .env.local
 ```
 
-| Variable | Description |
-|----------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
-| `DATABASE_URL` | Supabase transaction pooler URL (app runtime) |
-| `DIRECT_URL` | Supabase direct URL (Prisma migrations) |
-| `INNGEST_EVENT_KEY` | From [Inngest dashboard](https://app.inngest.com) |
-| `INNGEST_SIGNING_KEY` | From Inngest dashboard |
-| `ADMIN_PASSWORD` | Admin panel password (default: `courtm8admin`) |
-| `NEXT_PUBLIC_APP_URL` | Base URL for QR codes (`http://localhost:3000` locally) |
+| Variable                        | Description                                             |
+| ------------------------------- | ------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project URL                                    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key                                       |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Supabase service role key                               |
+| `DATABASE_URL`                  | Supabase transaction pooler URL (app runtime)           |
+| `DIRECT_URL`                    | Supabase direct URL (Prisma migrations)                 |
+| `INNGEST_EVENT_KEY`             | From [Inngest dashboard](https://app.inngest.com)       |
+| `INNGEST_SIGNING_KEY`           | From Inngest dashboard                                  |
+| `ADMIN_PASSWORD`                | Admin panel password (default: `courtm8admin`)          |
+| `NEXT_PUBLIC_APP_URL`           | Base URL for QR codes (`http://localhost:3000` locally) |
 
 ### 4. Run database migration and seed
 
@@ -97,8 +106,8 @@ Creates:
 
 ## Demo URLs
 
-| School | Court map | Admin |
-|--------|-----------|-------|
+| School           | Court map          | Admin                    |
+| ---------------- | ------------------ | ------------------------ |
 | North (4 courts) | `/demo-north-high` | `/admin/demo-north-high` |
 | South (8 courts) | `/demo-south-high` | `/admin/demo-south-high` |
 
@@ -106,6 +115,36 @@ Production examples:
 
 - `https://courtm8.app/demo-north-high`
 - `https://courtm8.app/demo-south-high`
+
+## Git hooks
+
+Hooks run automatically after `npm install` (via Husky).
+
+| Hook           | What runs                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **pre-commit** | Block sensitive paths (`.env.local`, keys, etc.) → Gitleaks on staged changes → Prettier + ESLint `--fix` on staged files |
+| **pre-push**   | Block tracked/pushed sensitive paths → Gitleaks on commits being pushed → `tsc --noEmit`                                  |
+
+Manual checks (same as CI would use):
+
+```bash
+npm run lint
+npm run typecheck
+npm run format:check
+```
+
+**Do not bypass hooks** for env or secret files. In emergencies only: `git commit --no-verify` / `git push --no-verify`.
+
+### Recovery: stop tracking a secret file
+
+If a sensitive file was committed before hooks were added:
+
+```bash
+git rm --cached .env.local   # example
+git commit -m "Stop tracking local env file"
+```
+
+Confirm only the template is tracked: `git ls-files | grep env` should show `.env.example` only.
 
 ## Admin Panel
 

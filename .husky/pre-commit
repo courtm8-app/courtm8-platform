@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+set -e
+
+node scripts/guard-no-secrets.mjs --staged
+
+. scripts/require-gitleaks.sh
+gitleaks protect --staged --verbose
+
+npx lint-staged

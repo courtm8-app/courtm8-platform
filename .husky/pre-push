@@ -1,0 +1,35 @@
+#!/usr/bin/env sh
+set -e
+
+node scripts/guard-no-secrets.mjs --tracked
+
+. scripts/require-gitleaks.sh
+
+zero="0000000000000000000000000000000000000000"
+gitleaks_failed=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$local_sha" = "$zero" ]; then
+    continue
+  fi
+
+  node scripts/guard-no-secrets.mjs --push-range "$remote_sha" "$local_sha"
+
+  if [ "$remote_sha" = "$zero" ]; then
+    if ! gitleaks detect --source . --log-opts "$local_sha" --verbose --redact; then
+      gitleaks_failed=1
+    fi
+  else
+    if ! gitleaks detect --source . --log-opts "${remote_sha}..${local_sha}" --verbose --redact; then
+      gitleaks_failed=1
+    fi
+  fi
+done
+
+if [ "$gitleaks_failed" -ne 0 ]; then
+  echo ""
+  echo "[gitleaks] Secrets detected in commits being pushed. Push blocked."
+  exit 1
+fi
+
+npm run typecheck
