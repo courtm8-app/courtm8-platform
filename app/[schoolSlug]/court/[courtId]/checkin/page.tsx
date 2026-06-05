@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { CheckinFlow } from "@/components/CheckinFlow";
+import { SchoolTenantShell } from "@/components/SchoolTenantShell";
 import { getCourtForSchool } from "@/lib/courts";
 import { resolveTenant } from "@/lib/tenant";
-import { getPrimaryColor } from "@/lib/theme";
 
 type PageProps = {
   params: Promise<{ schoolSlug: string; courtId: string }>;
@@ -26,18 +26,23 @@ export default async function CheckinPage({ params }: PageProps) {
     notFound();
   }
 
-  const primaryColor = getPrimaryColor(school.theme);
-
   return (
-    <div
-      className="min-h-screen bg-neutral-50"
-      style={{ "--brand": primaryColor } as React.CSSProperties}
+    <SchoolTenantShell
+      schoolName={school.name}
+      schoolSlug={schoolSlug}
+      theme={school.theme}
+      contextLabel="Check-in"
+      backHref={`/${schoolSlug}`}
+      backLabel="All courts"
     >
-      <CheckinFlow
-        court={{ id: court.id, name: court.name, status: court.status }}
-        schoolSlug={schoolSlug}
-        initialStatus={court.status}
-      />
-    </div>
+      <main className="mx-auto max-w-md px-4 py-8">
+        <CheckinFlow
+          court={{ id: court.id, name: court.name, status: court.status }}
+          schoolSlug={schoolSlug}
+          schoolName={school.name}
+          initialStatus={court.status}
+        />
+      </main>
+    </SchoolTenantShell>
   );
 }

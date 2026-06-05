@@ -10,11 +10,30 @@ type Court = {
   status: string;
 };
 
-const statusColors: Record<string, string> = {
-  free: "text-green-700",
-  occupied: "text-red-700",
-  reserved: "text-yellow-700",
+const statusStyles: Record<
+  string,
+  { label: string; dot: string; text: string }
+> = {
+  free: {
+    label: "Free",
+    dot: "bg-emerald-500",
+    text: "text-emerald-800",
+  },
+  occupied: {
+    label: "Occupied",
+    dot: "bg-red-500",
+    text: "text-red-800",
+  },
+  reserved: {
+    label: "Reserved",
+    dot: "bg-amber-500",
+    text: "text-amber-900",
+  },
 };
+
+function getStatusStyle(status: string) {
+  return statusStyles[status] ?? statusStyles.free;
+}
 
 export function AdminCourtList({
   courts,
@@ -53,43 +72,52 @@ export function AdminCourtList({
   }
 
   return (
-    <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
-      {localCourts.map((court) => (
-        <li
-          key={court.id}
-          className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div>
-            <p className="font-medium text-neutral-900">{court.name}</p>
-            <p
-              className={cn(
-                "text-sm capitalize",
-                statusColors[court.status] ?? "text-neutral-500"
-              )}
-            >
-              {court.status}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={loadingId === court.id}
-              onClick={() => overrideStatus(court.id, "free")}
-            >
-              Force Free
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={loadingId === court.id}
-              onClick={() => overrideStatus(court.id, "occupied")}
-            >
-              Force Occupied
-            </Button>
-          </div>
-        </li>
-      ))}
+    <ul className="divide-y divide-neutral-100">
+      {localCourts.map((court) => {
+        const style = getStatusStyle(court.status);
+        const isLoading = loadingId === court.id;
+
+        return (
+          <li
+            key={court.id}
+            className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <p className="font-medium text-neutral-900">{court.name}</p>
+              <p
+                className={cn(
+                  "mt-1 flex items-center gap-2 text-sm font-medium",
+                  style.text
+                )}
+              >
+                <span
+                  className={cn("h-2 w-2 rounded-full", style.dot)}
+                  aria-hidden
+                />
+                {style.label}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isLoading}
+                onClick={() => overrideStatus(court.id, "free")}
+              >
+                {isLoading ? "…" : "Force free"}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isLoading}
+                onClick={() => overrideStatus(court.id, "occupied")}
+              >
+                Force occupied
+              </Button>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { AdminCourtList } from "@/components/AdminCourtList";
 import { AdminQrCodes } from "@/components/AdminQrCodes";
+import { SchoolTenantShell } from "@/components/SchoolTenantShell";
 import { logoutAdminAction } from "./actions";
 import { resolveTenant } from "@/lib/tenant";
 import { prisma } from "@/lib/prisma";
@@ -61,49 +62,55 @@ export default async function AdminPage({ params }: PageProps) {
   );
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <header className="border-b border-neutral-200 bg-white px-4 py-6">
-        <div className="mx-auto flex max-w-4xl items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-neutral-900">
-              {school.name}
-            </h1>
-            <p className="text-sm text-neutral-500">Admin Panel</p>
-          </div>
-          <form action={logoutAdminAction}>
-            <input type="hidden" name="schoolSlug" value={schoolSlug} />
-            <Button type="submit" variant="outline">
-              Logout
-            </Button>
-          </form>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-4xl space-y-12 px-4 py-8">
-        <section>
-          <h2 className="mb-4 text-lg font-semibold text-neutral-900">
-            Courts
+    <SchoolTenantShell
+      schoolName={school.name}
+      schoolSlug={schoolSlug}
+      theme={school.theme}
+      contextLabel="Admin"
+      backHref={`/${schoolSlug}`}
+      backLabel="Live map"
+      trailing={
+        <form action={logoutAdminAction}>
+          <input type="hidden" name="schoolSlug" value={schoolSlug} />
+          <Button type="submit" variant="outline" size="sm">
+            Logout
+          </Button>
+        </form>
+      }
+    >
+      <main className="mx-auto max-w-4xl space-y-8 px-4 py-8">
+        <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <h2 className="font-display text-lg font-semibold text-neutral-900">
+            Court overrides
           </h2>
-          <AdminCourtList
-            courts={courts.map((c) => ({
-              id: c.id,
-              name: c.name,
-              status: c.status,
-            }))}
-            schoolSlug={schoolSlug}
-          />
+          <p className="mt-1 text-sm text-neutral-500">
+            Force a court free or occupied when check-in was missed
+          </p>
+          <div className="mt-6">
+            <AdminCourtList
+              courts={courts.map((c) => ({
+                id: c.id,
+                name: c.name,
+                status: c.status,
+              }))}
+              schoolSlug={schoolSlug}
+            />
+          </div>
         </section>
 
-        <section>
-          <h2 className="mb-4 text-lg font-semibold text-neutral-900">
-            QR Codes
+        <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <h2 className="font-display text-lg font-semibold text-neutral-900">
+            QR codes
           </h2>
-          <p className="mb-4 text-sm text-neutral-500">
-            Scan to open the check-in page for each court
+          <p className="mt-1 text-sm text-neutral-500">
+            Scan to open the check-in page for each court. Download PNGs for
+            printing.
           </p>
-          <AdminQrCodes items={qrItems} />
+          <div className="mt-6">
+            <AdminQrCodes items={qrItems} />
+          </div>
         </section>
       </main>
-    </div>
+    </SchoolTenantShell>
   );
 }

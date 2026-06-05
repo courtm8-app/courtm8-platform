@@ -19,6 +19,8 @@ const buttonVariants = cva(
           "bg-neutral-100 text-neutral-900 hover:bg-neutral-200",
         ghost: "hover:bg-neutral-100",
         link: "text-neutral-900 underline-offset-4 hover:underline",
+        brand:
+          "bg-[var(--brand)] text-white hover:opacity-90 focus-visible:ring-[var(--brand)]",
       },
       size: {
         default: "h-11 min-h-[44px] px-6 py-2",

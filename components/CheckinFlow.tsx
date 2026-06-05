@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  CheckinCardSkeleton,
+  CheckinStatusHero,
+  CheckinStatusPill,
+} from "@/components/CheckinStatusPill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 type Court = {
   id: string;
@@ -37,13 +41,23 @@ function formatElapsed(checkinTime: string) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+function CheckinCard({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
+      {children}
+    </div>
+  );
+}
+
 export function CheckinFlow({
   court,
   schoolSlug,
+  schoolName,
   initialStatus,
 }: {
   court: Court;
   schoolSlug: string;
+  schoolName: string;
   initialStatus: string;
 }) {
   const [status, setStatus] = useState(initialStatus);
@@ -176,114 +190,113 @@ export function CheckinFlow({
 
   if (flowState === "loading") {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <p className="text-neutral-500">Loading…</p>
-      </div>
+      <CheckinCard>
+        <CheckinCardSkeleton />
+      </CheckinCard>
     );
   }
 
   if (flowState === "occupied") {
     return (
-      <div className="mx-auto max-w-md px-4 py-12 text-center">
-        <div
-          className="mx-auto mb-6 h-16 w-16 rounded-full bg-red-500"
-          aria-hidden
-        />
-        <h1 className="text-2xl font-semibold text-neutral-900">
-          {court.name}
-        </h1>
-        <p className="mt-4 text-lg text-neutral-600">
-          This court is currently occupied
-        </p>
-        <Button asChild className="mt-8 w-full" size="lg" variant="outline">
-          <Link href={`/${schoolSlug}`}>Back to all courts</Link>
-        </Button>
-      </div>
+      <CheckinCard>
+        <div className="px-6 py-8 text-center">
+          <CheckinStatusHero status="occupied" courtName={court.name} />
+          <p className="mt-6 text-neutral-600">
+            This court is in use. Check the live map for another free court.
+          </p>
+          <Button asChild className="mt-8 w-full" size="lg" variant="outline">
+            <Link href={`/${schoolSlug}`}>Back to {schoolName}</Link>
+          </Button>
+        </div>
+      </CheckinCard>
     );
   }
 
   if (flowState === "checked-out") {
     return (
-      <div className="mx-auto max-w-md px-4 py-12 text-center">
-        <h1 className="text-2xl font-semibold text-neutral-900">
-          Thanks for playing. Court released.
-        </h1>
-        <Button asChild className="mt-8 w-full" size="lg">
-          <Link href={`/${schoolSlug}`}>Back to court map</Link>
-        </Button>
-      </div>
+      <CheckinCard>
+        <div className="px-6 py-8 text-center">
+          <CheckinStatusPill status="free" />
+          <h1 className="mt-6 font-display text-xl font-semibold text-neutral-900">
+            Thanks for playing
+          </h1>
+          <p className="mt-2 text-neutral-600">Court released for the next group.</p>
+          <Button asChild className="mt-8 w-full" size="lg" variant="brand">
+            <Link href={`/${schoolSlug}`}>Back to court map</Link>
+          </Button>
+        </div>
+      </CheckinCard>
     );
   }
 
   if (flowState === "checked-in" && storedCheckin) {
     return (
-      <div className="mx-auto max-w-md px-4 py-12 text-center">
-        <h1 className="text-xl font-semibold text-neutral-900">
-          You&apos;re checked in to {court.name}
-        </h1>
-        <p className="mt-6 font-mono text-4xl tabular-nums text-[var(--brand)]">
-          {elapsed}
-        </p>
-        <p className="mt-2 text-sm text-neutral-500">Time on court</p>
-        {error && (
-          <p className="mt-4 text-sm text-red-600" role="alert">
-            {error}
+      <CheckinCard>
+        <div className="px-6 py-8 text-center">
+          <p className="text-sm font-medium uppercase tracking-wide text-neutral-500">
+            Active session
           </p>
-        )}
-        <Button
-          className="mt-8 w-full"
-          size="lg"
-          variant="destructive"
-          onClick={handleCheckout}
-          disabled={loading}
-        >
-          {loading ? "Checking out…" : "Check Out"}
-        </Button>
-      </div>
+          <h1 className="mt-2 font-display text-lg font-semibold text-neutral-900">
+            {court.name}
+          </h1>
+          <p className="mt-1 text-sm text-neutral-500">
+            Checked in as {storedCheckin.checkerName}
+          </p>
+          <p className="mt-8 font-mono text-4xl tabular-nums text-[var(--brand)]">
+            {elapsed}
+          </p>
+          <p className="mt-1 text-sm text-neutral-500">Time on court</p>
+          {error && (
+            <p className="mt-4 text-sm text-red-600" role="alert">
+              {error}
+            </p>
+          )}
+          <Button
+            className="mt-8 w-full"
+            size="lg"
+            variant="destructive"
+            onClick={handleCheckout}
+            disabled={loading}
+          >
+            {loading ? "Checking out…" : "Check Out"}
+          </Button>
+        </div>
+      </CheckinCard>
     );
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <div className="text-center">
-        <div
-          className={cn(
-            "mx-auto mb-6 h-16 w-16 rounded-full",
-            status === "free" ? "bg-green-500" : "bg-red-500"
-          )}
-          aria-hidden
-        />
-        <h1 className="text-2xl font-semibold text-neutral-900">
-          {court.name}
-        </h1>
-        <p className="mt-2 text-neutral-500 capitalize">{status}</p>
-      </div>
+    <CheckinCard>
+      <div className="px-6 py-8">
+        <CheckinStatusHero status={status} courtName={court.name} />
 
-      <div className="mt-8 space-y-4">
-        <Input
-          placeholder="Your name"
-          value={checkerName}
-          onChange={(e) => setCheckerName(e.target.value)}
-          className="text-base"
-          autoComplete="name"
-        />
-        {error && (
-          <p className="text-sm text-red-600" role="alert">
-            {error}
-          </p>
-        )}
-        <Button
-          className="w-full bg-[var(--brand)] hover:opacity-90"
-          size="lg"
-          onClick={handleCheckin}
-          disabled={loading || status !== "free"}
-        >
-          {loading ? "Checking in…" : "Check In"}
-        </Button>
-        <Button asChild variant="outline" className="w-full" size="lg">
-          <Link href={`/${schoolSlug}`}>Back to all courts</Link>
-        </Button>
+        <div className="mt-8 space-y-4">
+          <Input
+            placeholder="Your name"
+            value={checkerName}
+            onChange={(e) => setCheckerName(e.target.value)}
+            className="text-base"
+            autoComplete="name"
+          />
+          {error && (
+            <p className="text-sm text-red-600" role="alert">
+              {error}
+            </p>
+          )}
+          <Button
+            className="w-full"
+            size="lg"
+            variant="brand"
+            onClick={handleCheckin}
+            disabled={loading || status !== "free"}
+          >
+            {loading ? "Checking in…" : "Check In"}
+          </Button>
+          <Button asChild variant="outline" className="w-full" size="lg">
+            <Link href={`/${schoolSlug}`}>Back to all courts</Link>
+          </Button>
+        </div>
       </div>
-    </div>
+    </CheckinCard>
   );
 }
